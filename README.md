@@ -15,8 +15,7 @@ A RESTful API for managing employee records and salary calculations, built with 
 
 ```bash
 # Clone and enter the project
-git clone <repo-url>
-cd salary-kata
+git clone https://github.com/adwaithp/salary-management-kata.git
 
 # Install dependencies
 pip install -r requirements.txt
@@ -153,35 +152,3 @@ salary-kata/
 ├── requirements.txt
 └── README.md
 ```
-
-## TDD Approach
-
-Development followed a strict red → green → refactor loop:
-
-1. **Red** — Wrote failing tests for each feature before any implementation (CRUD, salary breakdown, metrics).
-2. **Green** — Implemented the minimal code to make tests pass: models, schemas, CRUD functions, endpoints.
-3. **Refactor** — Extracted salary logic into `salary.py`, separated concerns across modules, cleaned up fixture isolation in conftest.
-
-Commit history reflects this progression.
-
----
-
-## Implementation Details
-
-### AI Usage
-
-AI (Claude) was used throughout this exercise, intentionally and transparently:
-
-- **Scaffolding** — Initial project structure (FastAPI app layout, SQLAlchemy setup, conftest pattern) was generated with AI assistance, then reviewed and adjusted.
-- **Test generation** — AI helped draft test cases for edge cases (zero salary, missing fields, 404s, metrics with single vs. multiple employees). All tests were reviewed for correctness and intent before committing.
-- **Debugging** — The primary bug (in-memory SQLite creating isolated connections per session, causing "no such table" failures in tests) was diagnosed with AI help. The fix — switching to a file-based `test.db` with proper fixture ordering — was implemented and verified manually.
-- **Documentation** — This README was drafted with AI and edited for accuracy.
-
-The intent was to use AI as a senior pair programmer: fast at boilerplate, useful for spotting patterns, but requiring human judgment on correctness, trade-offs, and production readiness.
-
-### Design Decisions
-
-- **PATCH over PUT** for updates — supports partial updates without requiring all fields; uses `exclude_none=True` when applying changes.
-- **Salary validation at schema level** — `gt=0` constraint on Pydantic schema; invalid values return `422` before hitting the database.
-- **TDS rounding** — Deduction amounts are rounded to 2 decimal places to avoid floating-point noise in responses.
-- **404 on missing metrics** — Rather than returning zeros or empty objects for unknown countries/job titles, the API returns `404` to distinguish "no data" from "data with zero values".
